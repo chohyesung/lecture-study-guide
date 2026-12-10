@@ -51,7 +51,7 @@ Claude가 대화에서 `.skill` 파일을 보내 준 경우에는 파일 카드�
 이 폴더를 GitHub 저장소로 올렸다면 터미널 세션의 입력창에서:
 
 ```
-/plugin install lecture-study-guide --marketplace <GitHub 계정>/<저장소 이름>
+/plugin install lecture-study-guide --marketplace chohyesung/lecture-study-guide
 ```
 
 압축 파일로 받았다면 압축을 풀고 셸에서:
