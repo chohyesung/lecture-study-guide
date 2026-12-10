@@ -88,3 +88,12 @@ claude plugin install lecture-study-guide@lecture-study-guide
 - 그림은 넣지 않고 글과 표로만 정리해요. 그림 속 글자는 읽히는 것만 옮겨요.
 - 표시(별표)는 복습할 곳을 고르는 도구일 뿐, 출제를 보장하지 않아요.
 - 만든 사람의 습관이 들어 있어요. 기본 스타일 이름(한성대 파랑), 슬라이드의 X 표시를 "외우지 않아도 되는 내용"으로 읽는 규칙 등이에요. X 표시의 뜻은 처음 나올 때 물어봐요.
+
+## 내려받기 (터미널을 쓰지 않을 때)
+
+`downloads` 폴더에 바로 쓸 수 있는 파일이 있어요.
+
+- `lecture-study-guide-skill.zip`: claude.ai 스킬 메뉴에 올리는 파일이에요. 압축을 풀지 않고 올려요.
+- `lecture-study-guide.plugin`: 플러그인으로 올릴 수 있는 파일이에요. 압축을 풀지 않고 올려요.
+
+파일을 눌러 `Download raw file`(다운로드 아이콘)로 받으세요.
