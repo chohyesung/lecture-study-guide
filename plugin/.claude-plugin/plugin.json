@@ -1,0 +1,5 @@
+{
+  "name": "lecture-study-guide",
+  "version": "1.0.0",
+  "description": "강의 자료(온라인 강의 영상, PDF, PPT, Word, 한글, 오프라인 녹음, 메모)를 온라인 강의 → 강의 자료 → 오프라인 녹음 → 메모 순서로 정리해 시험 대비 PDF(기본본, 모아찍기본)와 문제은행, 출제 범위 Artifact로 만드는 스킬."
+}

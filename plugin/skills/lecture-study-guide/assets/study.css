@@ -1,0 +1,170 @@
+/* 시험 대비 정리본 스타일 (한성대 파란 템플릿, 사용자 기본 스타일).
+   바깥 틀(제목 줄, 단계 표시, 표지)과 카드 윗줄, 표 머리는 과목 파랑이다(사용자 요청: 검정은 읽기 어렵다).
+   본문 안의 색은 뜻이 정해져 있다: 파랑 = 정의, 빨강 = 중요(*, **, !), 노랑 = 참고, 녹음 전사, 필기, 메모.
+   흑백으로 복사해도 배지 모양(면, 테두리, 글자)이 달라 구분된다.
+   __BLUE__ 같은 자리표시자는 build_study_pdf.py 가 과목별 파랑으로 바꾼다. 글만 쓰고 그림은 넣지 않는 것이 기본이다. */
+@page { size: 297mm 210mm; margin: 0; }
+:root {
+  --blue: __BLUE__; --blue-d: __BLUED__; --blue-l: __BLUEL__; --card: __CARD__;
+  --g1: __G1__; --g2: __G2__; --g3: __G3__;
+  --navy: #1d2125; --head: #33373d; --gray: #6b7280; --line: #e2e4e8; --rule: #c4c7cc;
+  --def: #1d5fd6; --def-l: #e8f0fd;
+  --red: #c8321f; --red-l: #fdecea;
+  --yellow: #ffe08a; --gold: #7a5200; --y-l: #fff6d6; --y-bar: #e5b400;
+  --fs: __FS__;
+}
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; padding: 0; background: #fff; color: var(--navy); }
+body { font-family: "NSKR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: calc(12pt * var(--fs)); line-height: 1.5; word-break: keep-all; overflow-wrap: break-word; }
+.page { width: 297mm; height: 210mm; padding: 0 13mm 6mm; display: flex; flex-direction: column;
+  page-break-after: always; break-after: page; overflow: hidden; position: relative; background: #fff; }
+.in { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 6mm; }
+.fit { flex: 1; min-height: 0; overflow: hidden; }
+
+/* 바깥 틀: 위쪽 제목 줄과 단계 표시 (과목 파랑) */
+.ph { margin: 0 -13mm; padding: 0 13mm; height: 13mm; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: .25mm solid var(--line); flex: none; }
+.ht { font-size: 12.5pt; font-weight: 800; color: var(--blue); }
+.pills { display: flex; gap: 2mm; }
+.pill { width: 6.4mm; height: 6.4mm; border-radius: 50%; background: #eef1f7; color: #8b93a7; font-size: 8.5pt; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; }
+.pill.done { background: #cddcfa; color: var(--blue); }
+.pill.on { background: var(--blue); color: #fff; }
+.eb { font-size: 10pt; font-weight: 800; letter-spacing: .07em; color: var(--head); margin-bottom: 1.4mm; }
+.eb .sbt { color: var(--gray); font-weight: 600; letter-spacing: 0; margin-left: 3mm; font-size: 10pt; }
+.hl { font-size: 22pt; font-weight: 900; line-height: 1.25; letter-spacing: -.02em; margin: 0 0 4.5mm; color: var(--navy); }
+.hl em { font-style: normal; }
+em.r { color: var(--red); font-style: normal; font-weight: 800; }
+em.d { color: var(--def); font-style: normal; font-weight: 800; }
+.ybg { background: var(--y-l); color: var(--gold); font-weight: 800; padding: 0 1mm; border-radius: .8mm; }
+b { font-weight: 800; }
+mark { background: linear-gradient(transparent 38%, var(--yellow) 38%, var(--yellow) 94%, transparent 94%); color: inherit; padding: 0 .4mm; }
+.pf { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 6mm; margin-top: 2mm; font-size: 8pt; color: var(--gray); }
+.pf .lg { display: flex; gap: 3.6mm; align-items: center; }
+.pf .lg .mk { margin-right: .6mm; }
+
+/* 배지: 정의(파랑 면), 중요 *(연한 빨강 면), 출제 유력 **(진한 빨강 면), 암기 주의 !(빨강 테두리), 외우지 않아도 됨 X(회색) */
+.mk { display: inline-block; min-width: 6.4mm; height: 4.6mm; line-height: 4.6mm; padding: 0 1.2mm; text-align: center; font-weight: 900;
+  font-size: 9.5pt; border-radius: 1mm; vertical-align: 0.3mm; white-space: nowrap; }
+.m0 { background: var(--def); color: #fff; font-size: 8.5pt; }
+.m1 { background: var(--red-l); color: var(--red); border: .3mm solid #f3b8b1; line-height: 4mm; }
+.m2 { background: var(--red); color: #fff; }
+.m3 { background: #fff; color: var(--red); border: .4mm solid var(--red); line-height: 3.8mm; }
+.m4 { background: #eceff4; color: #6b7280; border: .3mm solid #c9d1de; line-height: 4mm; }
+td .mk { margin-right: 1mm; }
+li.skip, ul.li > li.skip { color: #8b93a7; }
+.src { display: inline-block; font-size: 7.8pt; font-weight: 600; color: var(--gray); border: .25mm solid var(--line); border-radius: 1mm;
+  padding: 0 1.3mm; margin-left: 1.6mm; white-space: nowrap; vertical-align: .3mm; line-height: 1.5; background: #fff; }
+.src.note { background: var(--y-l); border-color: transparent; color: var(--gold); font-weight: 800; }
+.nb { white-space: nowrap; }
+
+/* 본문 배치 */
+.body.c2 { column-count: 2; column-gap: 7mm; column-fill: balance; }
+.body.grid { display: grid; gap: 7mm; align-items: start; }
+.stack > *:last-child { margin-bottom: 0; }
+
+/* 카드: 기본은 회색 윗줄, 뜻이 있으면 그 색 (정의 파랑, 중요 빨강, 참고 노랑) */
+.card { background: #f5f5f4; border-radius: 3mm; border-top: 1.4mm solid var(--blue); padding: 3mm 4.2mm 2.4mm; margin: 0 0 3.6mm; break-inside: avoid; }
+.card.t-def { border-top-color: var(--def); background: var(--def-l); }
+.card.t-imp { border-top-color: var(--red); background: var(--red-l); }
+.card.t-ref { border-top-color: var(--y-bar); background: var(--y-l); }
+.lab { font-size: 9.5pt; font-weight: 800; letter-spacing: .03em; color: var(--head); margin-bottom: 1.5mm; }
+.card.t-def .lab { color: var(--def); }
+.card.t-imp .lab { color: var(--red); }
+.card.t-ref .lab { color: var(--gold); }
+ul.li { list-style: none; margin: 0; padding: 0; }
+ul.li > li { position: relative; padding-left: 4.6mm; margin: 1.2mm 0; line-height: 1.5; }
+ul.li > li::before { content: ""; position: absolute; left: .5mm; top: 2.5mm; width: 1.5mm; height: 1.5mm; background: var(--head); border-radius: .3mm; }
+ul.li > li.mki { display: flex; gap: 1.6mm; padding-left: 0; }
+ul.li > li.mki::before { display: none; }
+ul.li > li.mki > .mks { flex: none; display: inline-flex; gap: 1mm; padding-top: .5mm; }
+ul.li > li.mki > .tx { flex: 1; min-width: 0; }
+ul.li ul.li { margin: .6mm 0 .6mm 0; font-size: .93em; }
+ul.li ul.li > li::before { width: 2mm; height: .35mm; top: 3mm; background: var(--gray); }
+
+/* 표: 남색 머리 */
+.tl { font-size: 9.5pt; font-weight: 800; color: var(--head); margin: 0 0 1.4mm; }
+table.tb { width: 100%; border-collapse: separate; border-spacing: 0; font-size: calc(11pt * var(--fs)); margin: 0 0 3.8mm;
+  border: .25mm solid var(--line); border-radius: 2.4mm; overflow: hidden; break-inside: avoid; }
+table.tb th { background: var(--blue); color: #fff; text-align: left; font-weight: 800; padding: 1.9mm 2.6mm; font-size: calc(10pt * var(--fs)); }
+table.tb td { padding: 1.8mm 2.6mm; border-top: .25mm solid var(--line); vertical-align: top; line-height: 1.42; background: #fff; }
+table.tb tbody tr:first-child td { border-top: 0; }
+table.tb td:first-child { font-weight: 800; }
+table.tb tr { break-inside: avoid; }
+
+/* 상자: def 정의(파랑), exam 시험 포인트(빨강), memo 필기·녹음·참고(노랑), warn 혼동 주의(빨강 테두리), key 핵심 정리(남색) */
+.co { padding: 2.8mm 4.2mm; margin: 0 0 3.6mm; border-left: 1.4mm solid var(--head); background: #f5f5f4; border-radius: 0 2.4mm 2.4mm 0; break-inside: avoid; }
+.co .lab { color: var(--head); }
+.co.def { background: var(--def-l); border-left-color: var(--def); }
+.co.def .lab { color: var(--def); }
+.co.exam { background: var(--red-l); border-left-color: var(--red); }
+.co.exam .lab { color: var(--red); }
+.co.memo { background: var(--y-l); border-left-color: var(--y-bar); }
+.co.memo .lab { color: var(--gold); }
+.co.warn { background: #fff; border: .4mm solid var(--red); border-left-width: 1.4mm; }
+.co.warn .lab { color: var(--red); }
+.co.key { background: #f5f5f4; }
+.co p { margin: 0; }
+.co ul.li > li { margin: .8mm 0; }
+
+/* 그림 (기본은 쓰지 않음, --with-images 일 때만) */
+figure.fg { margin: 0 0 3.6mm; break-inside: avoid; }
+figure.fg img { display: block; max-width: 100%; width: auto; border: .25mm solid var(--line); margin: 0 auto; }
+figure.fg figcaption { font-size: 8.5pt; color: var(--gray); margin-top: 1mm; text-align: center; }
+
+/* 표지: 파란 그라데이션 */
+.cover { padding: 0; background: linear-gradient(135deg, var(--g1) 0%, var(--g2) 55%, var(--g3) 100%); color: #fff; }
+.cv { flex: 1; display: flex; flex-direction: column; padding: 24mm 24mm 14mm; min-height: 0; }
+.cv .nm { font-size: 14pt; font-weight: 800; letter-spacing: .02em; }
+.cv h1 { font-size: 46pt; font-weight: 900; line-height: 1.2; letter-spacing: -.02em; margin: 14mm 0 8mm; }
+.cv h1 em { color: #ffe08a; font-style: normal; }
+.cv .sub { align-self: flex-start; background: rgba(255,255,255,.18); border-radius: 99mm; padding: 2.6mm 7mm; font-size: 14pt; font-weight: 700; }
+.cv .pl { display: flex; flex-wrap: wrap; gap: 3mm; margin-top: 9mm; }
+.cv .pl span { background: rgba(255,255,255,.18); border-radius: 99mm; padding: 2.4mm 6mm; font-size: 14pt; font-weight: 800; }
+.cv .pl span:first-child { background: #fff; color: var(--blue-d); border-radius: 3mm; }
+.cv .ol { margin-top: auto; display: flex; gap: 3mm; flex-wrap: wrap; }
+.cv .ol span { border: .35mm solid rgba(255,255,255,.7); border-radius: 99mm; padding: 1.8mm 5mm; font-size: 10.5pt; font-weight: 600; }
+
+/* 이 자료 쓰는 법 */
+.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-bottom: 4.4mm; }
+.how > div { background: #f5f5f4; border-radius: 3mm; border-top: 1.4mm solid var(--blue); padding: 3.2mm 4.4mm; }
+.how .n { font-size: 20pt; font-weight: 900; color: var(--head); line-height: 1.1; }
+.how .t { font-size: 13pt; font-weight: 800; margin: .8mm 0 1mm; }
+.how .d { font-size: 10.5pt; color: var(--gray); line-height: 1.45; }
+.lgd { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6mm 8mm; font-size: 11pt; }
+.kmsg p { margin: .8mm 0; font-size: 12.5pt; font-weight: 700; line-height: 1.5; }
+.kmsg .nt { font-size: 9.5pt; font-weight: 400; color: var(--gray); }
+
+/* 주차별 한눈에 보기 */
+.ag { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(50mm, auto); gap: 5mm; align-content: start; }
+.ac { background: #f5f5f4; border-radius: 3mm; border-top: 1.4mm solid var(--blue); padding: 3mm 4.2mm; display: flex; flex-direction: column; gap: 1.5mm; min-height: 0; overflow: hidden; }
+.ac .h { display: flex; justify-content: space-between; align-items: center; font-size: 9.5pt; font-weight: 800; letter-spacing: .06em; color: var(--head); }
+.ac .h .pg { background: var(--blue); color: #fff; border-radius: 99mm; padding: .4mm 3mm; font-size: 10pt; }
+.ac .tt { font-size: 14pt; font-weight: 900; line-height: 1.3; }
+.ac .sm { font-size: 10pt; line-height: 1.45; }
+.ac .tm { margin-top: auto; font-size: 9pt; line-height: 1.45; color: var(--gray); font-weight: 600; }
+.ac .tm b { margin-right: 1mm; color: var(--navy); }
+
+/* 주차 표지 */
+.wkc .sm { font-size: 14pt; line-height: 1.65; max-width: 225mm; margin: 0 0 7mm; }
+.wkc .encg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+.wkc .encg > div { background: #f5f5f4; border-radius: 3mm; border-top: 1.4mm solid var(--blue); padding: 3.2mm 4.4mm; }
+.wkc .encg .a { font-size: 9pt; font-weight: 800; letter-spacing: .06em; color: var(--head); }
+.wkc .encg .b { font-size: 14pt; font-weight: 900; margin: .8mm 0; line-height: 1.35; }
+.wkc .encg .c { font-size: 10.5pt; color: var(--gray); line-height: 1.45; }
+.wkc .srcl { margin-top: 6mm; font-size: 9.5pt; color: var(--gray); }
+.wkc .srcl b { color: var(--navy); }
+
+/* 별표 모아보기 */
+.stars { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; align-items: start; }
+.stars .card { margin-bottom: 0; }
+.stars li .pgr { font-size: 8pt; color: var(--gray); margin-left: 1.4mm; white-space: nowrap; }
+.stars .ctx { color: var(--gray); font-size: .85em; margin-right: 1.4mm; }
+
+/* 용어 찾기 */
+.gl { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; align-items: start; }
+.gl table.tb { font-size: calc(10pt * var(--fs)); margin: 0; }
+.gl td.pg { white-space: nowrap; font-size: 8.8pt; color: var(--gray); font-weight: 500; text-align: right; }
+.gl td.pg b { color: var(--head); }
+.gl td:first-child { width: 28%; }

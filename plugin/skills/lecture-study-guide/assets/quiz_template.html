@@ -1,0 +1,182 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Gowun+Batang:wght@700&display=swap">
+<style>
+/* 문제은행 풀이 화면: 한 줄 문항 목록 + 상단 고정 진행/필터 바. 문항 카드는 시험지처럼 차분하게, 정답과 해설은 펼침. */
+:root{
+  --bg:#f3f5f4; --paper:#ffffff; --fg:#1d2422; --muted:#5d6966; --line:#d9dfdc;
+  --accent:#2f6b5e; --accent-soft:#e3efeb;
+  --ok:#2e7d4f; --ok-soft:#e5f3ea; --bad:#b4442f; --bad-soft:#f8e7e2;
+  --photo:#8a5a12; --photo-soft:#f6ecd9;
+  --display:"Gowun Batang","Noto Serif KR",serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:820px;margin:0 auto}
+header.top{padding-block:32px 8px}
+h1{font-family:var(--display);font-size:clamp(24px,5vw,32px);line-height:1.25;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--paper);color:var(--fg);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.chip:focus-visible,.opt:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.score{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--fg)}
+.jump{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.jump a{font-size:12px;min-width:30px;text-align:center;padding:2px 4px;border-radius:6px;color:var(--muted);text-decoration:none;font-variant-numeric:tabular-nums}
+.jump a:hover{background:var(--accent-soft);color:var(--accent)}
+.part-h{font-family:var(--display);font-size:20px;margin:28px 0 4px}
+.part-d{color:var(--muted);font-size:13px;margin:0 0 12px}
+.item{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-bottom:16px;scroll-margin-top:120px}
+.item-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:14px 16px;border-bottom:1px solid var(--line)}
+.item-n{font-family:var(--display);font-size:20px;color:var(--accent);font-variant-numeric:tabular-nums}
+.item-t{font-weight:600;font-size:16px}
+.item-w{margin-left:auto;font-size:12px;color:var(--muted)}
+.q{padding:14px 16px;border-top:1px dashed var(--line)}
+.item-h + .q{border-top:0}
+.q-h{display:flex;gap:8px;align-items:flex-start}
+.q-no{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px;flex:none;min-width:38px}
+.q-text{margin:0;font-weight:500;min-width:0}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.02em;border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+.tag.photo{background:var(--photo-soft);color:var(--photo)}
+.tag.multi{background:var(--accent-soft);color:var(--accent)}
+.tag.guess{background:var(--bad-soft);color:var(--bad)}
+.opts{list-style:none;margin:10px 0 0;padding:0 0 0 46px;display:grid;gap:4px}
+.opt{width:100%;text-align:left;font:inherit;font-size:14.5px;color:var(--fg);background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 10px;cursor:pointer;display:flex;gap:8px}
+.opt:hover{background:var(--accent-soft)}
+.opt .k{flex:none;font-variant-numeric:tabular-nums;color:var(--muted)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.right .k,.opt.wrong .k{color:inherit;font-weight:700}
+.acts{display:flex;gap:8px;padding-left:46px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-size:13px;border-radius:6px;padding:5px 12px;cursor:pointer;border:1px solid var(--accent);background:var(--paper);color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--paper)}
+.verdict{font-size:13px;font-weight:600}
+.verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+.exp{margin:10px 0 0 46px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0;font-size:14px;white-space:pre-line}
+.exp b{color:var(--accent)}
+.work{margin:10px 0 0 46px}
+.work textarea{width:100%;min-height:90px;font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+@media (max-width:520px){.opts,.acts{padding-left:0}.exp,.work{margin-left:0}.item-w{margin-left:0;width:100%}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>__TITLE__</h1>
+    <p class="sub">__SUBTITLE__</p>
+    <div class="legend">
+      <span><span class="tag photo">수업 퀴즈</span>수업에서 나온 문제 원문</span>
+      <span><span class="tag multi">복수 정답</span>여러 개 선택</span>
+      <span><span class="tag guess">추정 정답</span>정답이 공개되지 않아 자료에서 찾은 답</span>
+    </div>
+  </header>
+  <div class="bar">
+    <div class="row" role="group" aria-label="보기 선택" id="chips"></div>
+    <nav class="jump" id="jump" aria-label="문항 바로가기"></nav>
+  </div>
+  <main id="list"></main>
+  <p class="empty" id="empty" hidden>표시할 문제가 없습니다.</p>
+</div>
+
+<script>
+const ITEMS = __ITEMS__;
+const PARTS = __PARTS__;
+const QID = "__QID__";
+const TOTAL = __TOTAL__;
+const circ = ["①","②","③","④","⑤","⑥"];
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem("quiz:"+QID) || "{}"); } catch(e){ return {}; } },
+  set(v){ try { localStorage.setItem("quiz:"+QID, JSON.stringify(v)); } catch(e){} },
+  clear(){ try { localStorage.removeItem("quiz:"+QID); } catch(e){} }
+};
+let saved = store.get();
+const state = {graded:new Map(), part:0, wrongOnly:false, allExp:false};
+const list = document.getElementById("list"), jump = document.getElementById("jump"), chips = document.getElementById("chips");
+function el(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+function upd(){let g=0,ok=0;state.graded.forEach(v=>{g++;if(v)ok++});score.innerHTML='채점 <b>'+g+'</b> / '+TOTAL+' · 정답 <b>'+ok+'</b>'}
+
+// 칩 만들기
+function chip(label, pressed, onclick){const b=el("button","chip",label);b.type="button";b.setAttribute("aria-pressed",pressed);b.onclick=onclick;chips.append(b);return b}
+const partChips = [];
+partChips.push(chip("전체", true, ()=>setPart(0)));
+Object.keys(PARTS).forEach(p=>partChips.push(chip(PARTS[p][2] || ("파트 "+p), false, ()=>setPart(+p))));
+const wrongChip = chip("오답만 보기", false, ()=>{state.wrongOnly=!state.wrongOnly;wrongChip.setAttribute("aria-pressed",state.wrongOnly);applyFilter()});
+const expChip = chip("해설 모두 펼치기", false, ()=>{state.allExp=!state.allExp;expChip.setAttribute("aria-pressed",state.allExp);expChip.textContent=state.allExp?"해설 접기":"해설 모두 펼치기";
+  document.querySelectorAll(".q").forEach(q=>state.allExp?q._reveal():q._hide())});
+const resetChip = chip("처음부터 다시", false, ()=>{ if(confirm("채점 기록을 모두 지우고 처음부터 다시 풀까요?")){ store.clear(); location.reload(); } });
+const score = el("span","score"); chips.append(score);
+function setPart(p){state.part=p;partChips.forEach((c,i)=>c.setAttribute("aria-pressed",(i===0?p===0:+Object.keys(PARTS)[i-1]===p)));applyFilter()}
+
+function applyFilter(){
+  const visibleParts = new Set(); let any = false;
+  document.querySelectorAll(".item").forEach(sec=>{
+    const inPart = state.part===0 || +sec.dataset.p===state.part;
+    let vis = 0;
+    sec.querySelectorAll(".q").forEach(q=>{ const show = !state.wrongOnly || q.dataset.wrong==="1"; q.hidden = !show; if(show) vis++; });
+    sec.hidden = !(inPart && vis>0);
+    if(!sec.hidden){ visibleParts.add(sec.dataset.p); any = true; }
+  });
+  document.querySelectorAll("[data-ph]").forEach(h=>{ h.hidden = !visibleParts.has(h.dataset.ph); });
+  document.querySelectorAll("#jump a").forEach(a=>{ const s=document.getElementById("q"+a.dataset.n); a.hidden = !s || s.hidden; });
+  document.getElementById("empty").hidden = any;
+}
+
+let lastPart = 0;
+ITEMS.forEach(it=>{
+  if(it.p!==lastPart){lastPart=it.p;const h=el("h2","part-h",PARTS[it.p][0]);h.dataset.ph=it.p;const d=el("p","part-d",PARTS[it.p][1]);d.dataset.ph=it.p;list.append(h,d)}
+  const a=el("a",null,it.n+"번");a.href="#q"+it.n;a.dataset.n=it.n;jump.append(a);
+  const sec=el("section","item");sec.id="q"+it.n;sec.dataset.p=it.p;
+  const hd=el("div","item-h");hd.append(el("span","item-n",it.n+"번"),el("span","item-t",it.t),el("span","item-w",it.w||""));sec.append(hd);
+  it.qs.forEach((q,qi)=>{
+    const [photo,text,opts,ans,exp,guess]=q;const key=it.n+"-"+(qi+1);
+    const box=el("div","q");
+    const qh=el("div","q-h");qh.append(el("span","q-no",key));
+    const p=el("p","q-text");
+    if(photo)p.append(el("span","tag photo","수업 퀴즈"));
+    if(ans.length>1)p.append(el("span","tag multi","복수 정답"));
+    if(guess)p.append(el("span","tag guess","추정 정답"));
+    p.append(document.createTextNode(text));qh.append(p);box.append(qh);
+    const expBox=el("div","exp");expBox.hidden=true;
+    if(opts.length){
+      const ul=el("ul","opts");const sel=new Set();const multi=ans.length>1||/두 개|모두|all of/i.test(text);
+      const btns=opts.map((o,i)=>{const li=el("li");const b=el("button","opt");b.type="button";b.append(el("span","k",circ[i]),el("span",null,o));
+        b.onclick=()=>{if(box.dataset.done)return;if(multi){sel.has(i+1)?sel.delete(i+1):sel.add(i+1)}else{sel.clear();sel.add(i+1)}btns.forEach((x,j)=>x.classList.toggle("sel",sel.has(j+1)))};
+        li.append(b);ul.append(li);return b});
+      box.append(ul);
+      const acts=el("div","acts");const g=el("button","btn primary","채점");g.type="button";const s=el("button","btn","정답 보기");s.type="button";const v=el("span","verdict");
+      const reveal=()=>{btns.forEach((x,j)=>{x.classList.remove("sel");if(ans.includes(j+1))x.classList.add("right");else if(sel.has(j+1))x.classList.add("wrong")});expBox.hidden=false};
+      const grade=(persist)=>{
+        const ok=sel.size===ans.length&&ans.every(x=>sel.has(x));box.dataset.done=1;box.dataset.wrong=ok?"0":"1";state.graded.set(key,ok);upd();
+        v.className="verdict "+(ok?"ok":"bad");v.textContent=ok?"정답":"오답";reveal();
+        if(persist){saved[key]={sel:[...sel]};store.set(saved)}
+        applyFilter();
+      };
+      g.onclick=()=>{if(!sel.size){v.className="verdict";v.textContent="보기를 먼저 고르세요";return}grade(true)};
+      s.onclick=()=>{reveal()};
+      acts.append(g,s,v);box.append(acts);
+      box._reveal=()=>{expBox.hidden=false;btns.forEach((x,j)=>{if(ans.includes(j+1))x.classList.add("right")})};
+      box._hide=()=>{if(!box.dataset.done){expBox.hidden=true;btns.forEach(x=>x.classList.remove("right","wrong"))}};
+      const bb=el("b",null,"정답 "+ans.map(x=>circ[x-1]).join(", "));expBox.append(bb,document.createTextNode("\n"+exp));
+      if(saved[key]){saved[key].sel.forEach(x=>sel.add(x));grade(false)}
+    }else{
+      const w=el("div","work");const ta=el("textarea");ta.placeholder="여기에 식과 답을 적어 보고 풀이를 확인하세요.";w.append(ta);box.append(w);
+      const acts=el("div","acts");const s=el("button","btn primary","풀이 보기");s.type="button";s.onclick=()=>{expBox.hidden=!expBox.hidden};acts.append(s);box.append(acts);
+      box._reveal=()=>{expBox.hidden=false};box._hide=()=>{expBox.hidden=true};
+      expBox.append(document.createTextNode(exp));
+    }
+    box.append(expBox);sec.append(box);
+  });
+  list.append(sec);
+});
+upd();applyFilter();
+</script>
