@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""강의 녹음(mp3, m4a, wav)과 강의 영상(mp4, mov)을 ffmpeg 와 Whisper(faster-whisper)로 전사한다.
+"""강의 녹음(mp3, m4a, wav)과 강의 영상(mp4, mov)을 ffmpeg 와 Whisper(faster-whisper, 없으면 openai-whisper)로 전사한다.
 
     python transcribe.py <파일...> --out <폴더> [--model small] [--lang ko] [--prompt "전공 용어, 교수님 이름"]
                          [--frame-every 60] [--check]
@@ -9,6 +9,7 @@
   transcript.srt   자막 형식
   frames/          --frame-every 초마다 캡처한 화면 (영상만, 판서가 천천히 쌓일 때 확인용)
   scenes/          --scenes: 화면이 바뀔 때마다 캡처한 화면. 온라인 강의는 이것으로 슬라이드를 빠짐없이 본다
+  sheets/          scenes/ 를 4장씩 묶은 모음 이미지. 읽을 때는 이것을 본다
   audio.wav        16kHz 모노로 뽑은 소리 (--keep-audio 일 때만 남김)
 
 모델 고르기 (CPU 기준, 대략의 느낌이며 이 환경에서 실제 강의로 재 본 값은 아니다):
@@ -19,12 +20,14 @@
 전사는 사람이 말한 것과 다를 수 있으므로, 숫자와 전공 용어는 강의 자료와 대조해서 쓴다.
 """
 import argparse
+from importlib.util import find_spec
 import re
 import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 VIDEO = {".mp4", ".mov", ".mkv", ".webm"}
 AUDIO = {".mp3", ".m4a", ".wav", ".aac", ".flac", ".ogg", ".opus"}
@@ -47,11 +50,12 @@ def check_tools():
         ok.append("ffmpeg 있음")
     else:
         problems.append("ffmpeg 가 없음 (apt-get install -y ffmpeg 또는 사용자에게 전사문 요청)")
-    try:
-        import faster_whisper  # noqa: F401
+    if find_spec("faster_whisper"):
         ok.append("faster-whisper 있음")
-    except ImportError:
-        problems.append("faster-whisper 가 없음 (pip install faster-whisper)")
+    elif find_spec("whisper"):
+        ok.append("openai-whisper 있음")
+    else:
+        problems.append("whisper 가 없음 (pip install openai-whisper 또는 faster-whisper)")
     return problems, ok
 
 
@@ -69,13 +73,44 @@ def capture_scenes(src, dst, threshold=0.25):
     fr = dst / "scenes"
     fr.mkdir(exist_ok=True)
     r = subprocess.run(["ffmpeg", "-y", "-i", str(src), "-vf", f"select='eq(n,0)+gt(scene,{threshold})',scale=960:-1,showinfo",
-                        "-vsync", "vfr", str(fr / "s-%04d.jpg")], capture_output=True, text=True)
+                        "-fps_mode", "vfr", str(fr / "s-%04d.jpg")], capture_output=True, text=True)
     times = [float(t) for t in re.findall(r"pts_time:([0-9.]+)", r.stderr)]
     files = sorted(fr.glob("s-*.jpg"))
     for f, t in zip(files, times):
         m, sec = divmod(int(t), 60)
         f.rename(fr / f"{f.stem}_{m:02d}m{sec:02d}s.jpg")
     return len(files)
+
+
+def make_sheets(scenes_dir, min_changed=20):
+    """캡처를 2x2 모음 이미지로 묶는다. 바로 앞과 사실상 같은 화면만 모음에서 뺀다(원본은 남긴다)."""
+    try:
+        from PIL import Image, ImageChops, ImageDraw
+    except ImportError:
+        return "모음 이미지 생략(pip install pillow), scenes/ 를 직접 볼 것"
+    kept, prev = [], None
+    for f in sorted(scenes_dir.glob("s-*.jpg")):
+        small = Image.open(f).convert("L").resize((480, 270))
+        # shortcut: 픽셀 차이로만 비교. 압축 잡음이 큰 영상은 거의 안 걸러진다(빠뜨리는 것보다 낫다)
+        if prev is None or sum(ImageChops.difference(prev, small).histogram()[31:]) >= min_changed:
+            kept.append(f)
+            prev = small
+    out = scenes_dir.parent / "sheets"
+    out.mkdir(exist_ok=True)
+    for old in out.glob("sheet-*.jpg"):
+        old.unlink()
+    for n in range(0, len(kept), 4):
+        imgs = [Image.open(f).convert("RGB") for f in kept[n:n + 4]]
+        w, h = imgs[0].size
+        sheet = Image.new("RGB", (w * 2, (h + 20) * 2), "white")
+        draw = ImageDraw.Draw(sheet)
+        for i, (im, f) in enumerate(zip(imgs, kept[n:n + 4])):
+            x, y = i % 2 * w, i // 2 * (h + 20)
+            draw.text((x + 6, y + 4), f.stem, fill="black")
+            sheet.paste(im, (x, y + 20))
+        sheet.save(out / f"sheet-{n // 4 + 1:03d}.jpg", quality=90)
+    total = len(list(scenes_dir.glob("s-*.jpg")))
+    return f"모음 {(len(kept) + 3) // 4}장 → sheets/ (같은 화면 {total - len(kept)}장 제외, 원본은 scenes/)"
 
 
 def transcribe_file(src, out_root, model="small", lang="ko", prompt="", frame_every=0, keep_audio=False,
@@ -96,6 +131,7 @@ def transcribe_file(src, out_root, model="small", lang="ko", prompt="", frame_ev
     if src.suffix.lower() in VIDEO and scenes:
         n = capture_scenes(src, dst)
         notes.append(f"화면이 바뀐 곳 {n}장 → scenes/ (파일 이름에 시각)")
+        notes.append(make_sheets(dst / "scenes"))
     if not do_transcribe:
         return {"ok": True, "dir": dst, "msg": "; ".join(notes + ["전사하지 않음"])}
     r = subprocess.run(["ffmpeg", "-y", "-i", str(src), "-vn", "-ac", "1", "-ar", "16000", str(wav)], capture_output=True, text=True)
@@ -103,17 +139,28 @@ def transcribe_file(src, out_root, model="small", lang="ko", prompt="", frame_ev
         notes.append("ffmpeg 가 소리를 뽑지 못함(소리가 없는 영상일 수 있음): " + r.stderr.strip()[-160:])
         return {"ok": False, "dir": dst, "msg": "; ".join(notes)}
     try:
-        from faster_whisper import WhisperModel
         t0 = time.time()
-        m = WhisperModel(model, device="cpu", compute_type="int8")
+        fast = bool(find_spec("faster_whisper"))
+        if fast:
+            from faster_whisper import WhisperModel
+            m = WhisperModel(model, device="cpu", compute_type="int8")
+        else:
+            import whisper
+            m = whisper.load_model(model, device="cpu")
         print(f"[{src.name}] 모델 {model} 준비 {time.time() - t0:.0f}초, 길이 {fmt_time(dur)}", flush=True)
         # PyAV 버전 충돌을 피하려고 파일 경로 대신 ffmpeg 가 뽑은 소리를 직접 읽어 넘긴다
         import wave
         import numpy as np
         with wave.open(str(wav), "rb") as wf:
             audio = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
-        segs, info = m.transcribe(audio, language=lang, vad_filter=True, initial_prompt=prompt or None,
-                                  condition_on_previous_text=False)
+        if fast:
+            segs, _ = m.transcribe(audio, language=lang, vad_filter=True, initial_prompt=prompt or None,
+                                   condition_on_previous_text=False)
+        else:
+            # openai-whisper 는 전부 끝난 뒤 한 번에 돌려줘서 중간 진행 표시가 없다
+            res = m.transcribe(audio, language=lang, initial_prompt=prompt or None,
+                               condition_on_previous_text=False, fp16=False)
+            segs = [SimpleNamespace(**x) for x in res["segments"]]
         lines, srt = [], []
         t1 = time.time()
         for i, s in enumerate(segs, 1):
